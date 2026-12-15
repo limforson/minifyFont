@@ -1,0 +1,23 @@
+node_modules/
+dist/
+release/
+.DS_Store
+*.log
+test-output/
+
+# 本地环境变量和签名密钥
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.key
+
+# 图标转换的中间文件
+/build/icon.iconset/
+
+# 本地验收记录、测试报告与截图，保留 README 展示图
+/design-qa.md
+/docs/*-smoke-results.json
+/docs/qa-*.png
+!/docs/qa-empty.png
