@@ -591,6 +591,32 @@ async function runSmoke() {
       })()`)
       for (const type of ['mouseDown', 'mouseUp']) win.webContents.sendInputEvent({ type, button:'left',clickCount:1,...point })
       await waitFor("!!document.querySelector('.n-base-select-option')", '系统字体菜单', 6000)
+      // 保持菜单展开，检查常规和紧凑窗口内的定位，以及悬停时的完整名称。
+      for (const [width, height] of [[1440, 1024], [1000, 760]]) {
+        win.setSize(width, height)
+        await delay(420)
+        const menu = await evaluate(`(() => {
+          const panel = document.querySelector('.system-font-menu')
+          const box = panel.getBoundingClientRect()
+          const anchor = document.querySelector('.system-fonts').getBoundingClientRect()
+          const labels = [...panel.querySelectorAll('.n-base-select-option__content')]
+          const long = labels.find(label => label.scrollWidth > label.clientWidth)
+          if (long) long.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+          return {
+            width: box.width, left: box.left, right: box.right, viewport: innerWidth,
+            offset: Math.abs(box.right - anchor.right),
+            gap: box.top - anchor.bottom,
+            titleMatches: !long || long.closest('.n-base-select-option').title === long.innerText,
+            truncated: !!long
+          }
+        })()`)
+        assert.ok(menu.width > 0 && menu.width <= 360 && menu.left >= 0 && menu.right <= menu.viewport)
+        assert.ok(menu.offset <= 1 && menu.gap >= 0 && menu.gap <= 10)
+        assert.ok(menu.titleMatches)
+        passed(`系统字体菜单定位与长名称提示（${width}）`, menu)
+      }
+      win.setSize(1440, 1024)
+      await delay(160)
       await setInput('.system-fonts input', candidate.filename)
       await waitFor(`document.querySelector('.n-base-select-option')?.textContent.includes(${JSON.stringify(candidate.filename)})`, '搜索系统字体', 6000)
       await click('.n-base-select-option')

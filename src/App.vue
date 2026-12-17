@@ -102,6 +102,23 @@ const {
   cancelJob,
   revealOutput,
 } = useFontJob(t, language)
+
+/** 系统字体菜单委托处理悬停，仅在名称实际省略时显示完整字款和文件名。 */
+function showFontTitle(event: MouseEvent) {
+  if (!(event.target instanceof Element)) return
+  const option = event.target.closest<HTMLElement>('.n-base-select-option')
+  const label = option?.querySelector<HTMLElement>('.n-base-select-option__content')
+  if (option && label) {
+    option.title = label.scrollWidth > label.clientWidth ? label.innerText : ''
+  }
+}
+
+/** 弹层独立挂载，限制多语言字款的宽度，避免最长名称撑开整个菜单。 */
+const fontMenuProps = {
+  class: 'system-font-menu',
+  style: { width: 'min(360px, calc(100vw - 32px))' },
+  onMouseover: showFontTitle,
+}
 /** 控件主题和Naive自身语言跟随当前偏好，覆盖抽屉、弹窗和提示层。 */
 const theme = computed(() => createThemeOverrides(preferences.value.dark))
 const visibleError = computed(() =>
@@ -264,6 +281,8 @@ watchEffect((onCleanup) => {
             v-if="systemFonts.length"
             class="system-fonts"
             filterable
+            placement="bottom-end"
+            :menu-props="fontMenuProps"
             :consistent-menu-width="false"
             :options="systemFonts"
             :value="null"
